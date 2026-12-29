@@ -1,0 +1,22 @@
+# 侨安服务工具合集
+# 服务器端口 8691 → 容器内 8765
+#   cd /docker/qiaoan-query-tools && docker compose up -d --build
+#   访问 http://192.168.50.138:8691
+services:
+  qiaoan-query-tools:
+    build: .
+    image: qiaoan-query-tools:latest
+    container_name: qiaoan-query-tools
+    restart: unless-stopped
+    ports:
+      - "8691:8765"
+    environment:
+      TZ: Asia/Shanghai
+      PORT: "8765"
+      BIND: 0.0.0.0
+      NO_BROWSER: "1"
+      DATA_DIR: /data
+      OUT_DIR: /data/证照地址清单
+      OCR_URL: https://ocr.rzdbaba.cc.cd:1000/api/ocr
+    volumes:
+      - ./data:/data

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+data/
+logs/
+deploy.py
+部署说明.md
+.DS_Store
+*.log

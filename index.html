@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>侨安服务工具合集</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft YaHei UI","Segoe UI",system-ui;background:#eef2f7;color:#1e2a35}
+.wrap{max-width:1600px;margin:16px auto;padding:0 16px}
+.topbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 20px;margin-bottom:14px}
+.topbar h1{font-size:19px;margin:0}
+.brand .sub{margin:2px 0 0}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab{border:0;border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer;background:#eef2f7;color:#3c4b5a;font-family:inherit;font-weight:500}
+.tab:hover:not(.active){background:#e3eaf3}
+.tab.active{background:#1a73e8;color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(26,115,232,.25)}
+.main{display:flex;gap:14px;align-items:flex-start}
+.col-left{flex:1;min-width:0}
+.logcard{width:420px;flex:0 0 420px;position:sticky;top:16px}
+.loghd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600;font-size:14px}
+@media(max-width:1200px){.main{display:block}.logcard{width:auto;flex:none;position:static}}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(20,40,70,.08);padding:18px 20px;margin-bottom:14px}
+h1{font-size:19px;margin:0 0 4px}
+.sub{color:#7b8896;font-size:12.5px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+label{width:76px;text-align:right;color:#516070;font-size:13.5px;flex:0 0 76px}
+input,select{flex:1;min-width:200px;padding:9px 11px;border:1px solid #cfd9e4;border-radius:8px;font-size:14px;outline:none;font-family:inherit;background:#fff;color:#1e2a35}
+input:focus,select:focus{border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.12)}
+input[type=file]{padding:6px 8px}
+button{border:0;border-radius:8px;padding:9px 18px;font-size:14px;cursor:pointer;font-family:inherit}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:#1a73e8;color:#fff;font-weight:600}.primary:disabled{background:#a9c4e8}
+.ghost{background:#eef2f7;color:#3c4b5a}.ghost:hover:enabled{background:#e3eaf3}
+.bar{height:8px;background:#e6ecf4;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1a73e8,#4c9bfd);transition:width .3s}
+.stat{font-size:13px;color:#516070}
+#log{background:#0f1419;color:#c8d2dc;border-radius:10px;padding:12px;height:calc(100vh - 190px);min-height:420px;overflow:auto;font:12.5px/1.65 Consolas,Menlo,monospace;white-space:pre-wrap}
+#log .ok{color:#5fe08a}#log .err{color:#ff7b72}
+#h_face{display:none;text-align:center;border-top:1px dashed #dbe3ec;margin-top:12px;padding-top:12px}
+#h_face img{width:290px;height:290px;background:#fff;border-radius:10px;border:1px solid #e3eaf3;padding:6px}
+#h_face .tip{font-size:13px;color:#516070;margin-bottom:8px}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;background:#eaf1fb;color:#1a73e8}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 9px;font-size:12.5px;border-bottom:1px solid #edf1f6;text-align:left;vertical-align:top}
+th{background:#f2f6fb;color:#41505f;white-space:nowrap}
+td.mono{font-family:Consolas,monospace;font-size:11.5px;color:#5b6b7a}
+a{color:#1a73e8;text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+.mini{border:1px solid #cfdae7;background:#fff;color:#3c4b5a;border-radius:6px;padding:2px 8px;font-size:12px;margin-left:6px;cursor:pointer}
+.mini:hover{background:#f4f8fd}
+label.inl{width:auto;flex:0 0 auto;text-align:left;display:flex;align-items:center;gap:6px;color:#3c4b5a;font-size:13.5px}
+label.inl input[type=checkbox],label.inl input[type=radio]{flex:0 0 auto;width:16px;height:16px;min-width:0;margin:0;padding:0}
+input.num{width:88px;flex:0 0 88px;min-width:0;text-align:center}
+input.num3{width:62px;flex:0 0 62px;min-width:0;text-align:center;padding:7px 6px}
+.mask{display:none;position:fixed;inset:0;background:rgba(12,22,38,.42);z-index:60;align-items:center;justify-content:center}
+.mask.on{display:flex}
+.dlg{background:#fff;border-radius:14px;padding:20px 22px;width:480px;max-width:92vw;box-shadow:0 16px 48px rgba(10,25,50,.28)}
+.dlghd{font-weight:600;font-size:16px;margin-bottom:4px}
+.dlgsub{color:#7b8896;font-size:12.5px;margin-bottom:14px}
+.dlgrow{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.dlgrow label{width:52px;flex:0 0 52px;text-align:right;color:#516070;font-size:13.5px}
+.dlgrow input{width:92px;flex:0 0 92px;min-width:0;text-align:center;padding:8px 8px}
+.dlgrow .hint2{flex:1;line-height:1.4}
+.dlgft{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.hint2{font-size:12.5px;color:#7b8896}
+.kindwrap{display:flex;gap:56px;align-items:flex-start;flex-wrap:wrap;flex:1;min-width:0}
+.kindcol{display:flex;flex-direction:column;gap:11px;min-width:140px}
+.kindcol .inl{margin:0}
+.reshead{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.reshead b{font-size:15px}
+.reshead .sub{margin:0}
+.tablewrap{overflow:auto;max-height:calc(100vh - 430px);min-height:220px;border:1px solid #edf1f6;border-radius:8px}
+table.data{width:100%;border-collapse:separate;border-spacing:0;min-width:1100px}
+table.data th{position:sticky;top:0;z-index:2;background:#f2f6fb;border-bottom:1px solid #e3eaf3;white-space:nowrap}
+table.data td{white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis;cursor:copy}
+table.data th.ck,table.data td.ck{width:36px;min-width:36px;max-width:36px;padding:8px 0;text-align:center;white-space:nowrap}
+table.data th.ck input,table.data td.ck input{display:block;width:15px;height:15px;min-width:0;padding:0;margin:2px auto 0}
+table.data td.ck,table.data td.nocopy{cursor:default}
+table.data tr.row-miss td{background:#fff8e1}
+table.data tr.row-err td{background:#fdecea}
+table.data tr.row-warn td{background:#fff8e6}
+table.data tr.row-skip td{background:#f0f0f0}
+table.data tbody tr:hover td{filter:brightness(.985)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(20,32,48,.92);color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+#toast.on{opacity:1}
+.fieldlist{max-height:420px;overflow:auto;border:1px solid #e3eaf3;border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.fieldlist label{width:auto;flex:none;text-align:left;display:flex;align-items:center;gap:6px;font-size:13px;color:#3c4b5a}
+.fieldlist input{width:15px;height:15px;flex:0 0 15px;min-width:0;margin:0;padding:0}
+.dlg.wide{width:760px}
+</style></head><body>
+<div class="wrap">
+  <div class="card topbar">
+    <div class="brand">
+      <h1>侨安服务工具合集</h1>
+      <div class="sub">四库查询 · 三类人员证书查询 · 个人证照地址获取</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="sikui" onclick="switchTab('sikui')">四库查询服务</button>
+      <button class="tab" data-tab="sanlei" onclick="switchTab('sanlei')">三类人员证书查询</button>
+      <button class="tab" data-tab="hnzwfw" onclick="switchTab('hnzwfw')">个人全量获取</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="col-left">
+
+      <!-- ================= 四库查询服务（默认） ================= -->
+      <div class="panel" id="panel-sikui">
+        <div class="card">
+          <h1>四库查询服务</h1>
+          <div class="sub">上传 Excel → 按统一社会信用代码抓取企业名称 / 资质证书 / 安全生产许可证 → 回写并下载 Excel</div>
+          <div class="row">
+            <label>Excel 文件</label>
+            <input type="file" id="sk_file" accept=".xls,.xlsx" style="flex:0 1 320px">
+            <button class="primary" id="sk_upbtn" onclick="skUpload()">上传并加载</button>
+            <button class="ghost" id="sk_dl" style="display:none" onclick="skDownload()">下载 Excel</button>
+            <span id="sk_fileinfo" class="hint2"></span>
+          </div>
+          <div class="row">
+            <label>工作表</label>
+            <select id="sk_sheet" onchange="skReload()" style="flex:0 0 180px;min-width:120px"></select>
+            <label style="width:auto;flex:0 0 auto">代码列</label>
+            <select id="sk_col" onchange="skReload()" style="flex:0 0 70px;min-width:70px"></select>
+            <label style="width:auto;flex:0 0 auto">起始行</label>
+            <input id="sk_start" type="number" min="1" max="100000" value="2" class="num" onchange="skReload()">
+            <label style="width:auto;flex:0 0 auto">每分钟上限</label>
+            <input id="sk_speed" type="number" min="1" max="30" value="15" class="num" onchange="skCfgChange()">
+          </div>
+          <div class="row">
+            <label>抓取方式</label>
+            <label class="inl"><input type="radio" name="sk_mode" value="missing" checked onchange="skCfgChange()"> 只抓空缺</label>
+            <label class="inl"><input type="radio" name="sk_mode" value="all" onchange="skCfgChange()"> 全部重抓（重新筛查）</label>
+            <label class="inl"><input type="radio" name="sk_mode" value="stale" onchange="skCfgChange()"> 查询日期早于</label>
+            <input id="sk_stale" type="text" placeholder="YYYY-MM-DD" class="num" style="flex:0 0 120px;width:120px;min-width:0" onchange="skCfgChange()">
+            <span class="hint2">的行重查</span>
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <label></label>
+            <button class="primary" id="sk_btn_start" onclick="skStart()">开始抓取</button>
+            <button class="ghost" id="sk_btn_pause" onclick="skPause()" disabled>暂停</button>
+            <button class="ghost" id="sk_btn_stop" onclick="skStop()" disabled>停止</button>
+            <button class="ghost" onclick="skCheckMissing()">检查空缺</button>
+            <button class="ghost" onclick="skRefetch()">重抓选中行</button>
+            <button class="ghost" onclick="skWrite()">写入 Excel</button>
+            <span id="sk_status" class="stat">就绪：请上传 Excel 文件</span>
+          </div>
+          <div class="bar"><i id="sk_pb"></i></div>
+        </div>
+        <div class="card">
+          <div class="reshead"><b>抓取结果</b><span id="sk_count" class="sub"></span><span class="hint2">点击单元格可复制内容；勾选行后可“重抓选中行”</span></div>
+          <div class="tablewrap"><table class="data" id="sk_table">
+            <thead><tr>
+              <th class="ck"><input type="checkbox" id="sk_all" onchange="skSelectAll(this.checked)" style="width:15px;height:15px"></th>
+              <th>行</th><th>信用代码</th><th>公司名称</th><th>资质证书号</th><th>资质发证日期</th><th>资质发证有效期</th><th>安全生产许可证</th><th>有效期</th><th>证书状态</th><th>备注</th><th>查询日期</th>
+            </tr></thead><tbody></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- ================= 三类人员证书查询 ================= -->
+      <div class="panel" id="panel-sanlei" style="display:none">
+        <div class="card">
+          <h1>三类人员证书查询</h1>
+          <div class="sub">上传名单（Excel/CSV）→ 按身份证号查询住建部平台有效证书 → 仅保留“有效”证书 → 导出 Excel</div>
+          <div class="row">
+            <label>名单文件</label>
+            <input type="file" id="sl_file" accept=".xls,.xlsx,.xlsm,.csv" style="flex:0 1 320px">
+            <button class="primary" id="sl_upbtn" onclick="slUpload()">上传并读取</button>
+            <span id="sl_fileinfo" class="hint2"></span>
+          </div>
+          <div class="row">
+            <label>查询设置</label>
+            <span class="hint2">并发线程</span>
+            <select id="sl_conc" onchange="slSaveCfg()" style="flex:0 0 70px;min-width:70px">
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+            <span class="hint2">路（1~5，越大越快）</span>
+            <span class="hint2" style="margin-left:10px">请求间隔</span>
+            <input id="sl_int" type="number" min="0" max="10" step="0.1" class="num" onchange="slSaveCfg()">
+            <span class="hint2">秒</span>
+            <label class="inl" style="margin-left:10px"><input type="checkbox" id="sl_inc" onchange="slSaveCfg()"> 结果中含无有效证书人员</label>
+            <label class="inl"><input type="checkbox" id="sl_auto" onchange="slSaveCfg()"> 查询完毕自动输出 Excel</label>
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <label></label>
+            <button class="primary" id="sl_btn_start" onclick="slStart()">开始查询</button>
+            <button class="ghost" id="sl_btn_stop" onclick="slStop()" disabled>停止</button>
+            <button class="ghost" id="sl_btn_export" onclick="slExport()">导出 Excel</button>
+            <button class="ghost" id="sl_btn_fields" onclick="openSlFields()">字段设置…</button>
+            <button class="ghost" id="sl_dl" style="display:none" onclick="slDownload()">下载导出结果</button>
+            <span id="sl_status" class="stat">就绪：请上传名单文件（Excel/CSV）</span>
+          </div>
+          <div class="bar"><i id="sl_pb"></i></div>
+        </div>
+        <div class="card">
+          <div class="reshead"><b>查询结果</b><span id="sl_count" class="sub"></span><span class="hint2">点击单元格可复制内容</span></div>
+          <div class="tablewrap"><table class="data" id="sl_table"><thead><tr></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ================= 个人全量获取 ================= -->
+      <div class="panel" id="panel-hnzwfw" style="display:none">
+        <div class="card">
+          <h1>个人全量获取（河南证照地址获取）</h1>
+          <div class="sub">输入身份证号和密码 → 需要时用「豫事办」扫码 → 输出每张证照的真实地址，自己点开或复制走</div>
+          <div class="row" style="align-items:flex-start"><label style="padding-top:6px">登录方式</label>
+            <div class="kindwrap">
+              <div class="kindcol">
+                <label class="inl"><input type="radio" name="h_kind" value="personal" checked onchange="hModechg()"> 个人登录</label>
+                <label class="inl"><input type="radio" name="h_kind" value="wx" onchange="hModechg()"> 个人微信扫码</label>
+              </div>
+              <div class="kindcol">
+                <label class="inl"><input type="radio" name="h_kind" value="corp" onchange="hModechg()"> 企业登录</label>
+                <label class="inl"><input type="radio" name="h_kind" value="license" onchange="hModechg()"> 电子营业执照</label>
+              </div>
+            </div>
+          </div>
+          <div class="row" id="h_rowacc"><label>账号</label><input id="h_acc" placeholder="18 位身份证号" autocomplete="off"></div>
+          <div class="row" id="h_rowpwd"><label>密码</label><input id="h_pwd" type="password" placeholder="登录密码">
+            <button class="ghost" onclick="hTp()">显示</button></div>
+          <div class="row"><label>数量</label>
+            <label class="inl"><input type="checkbox" id="h_limOn" checked> 只获取前</label>
+            <input id="h_limNum" type="number" value="5" min="1" max="500" class="num">
+            <span class="hint2">条证照（不勾选则全部获取）</span></div>
+          <div class="row"><label>参数</label>
+            <button id="h_cfgbtn" class="ghost" onclick="hOpenCfg()">⚙ 取地址参数</button>
+            <span class="hint2" id="h_cfgsum">线程 自动 · 超时 18 秒 · 重试 3 次</span></div>
+          <div class="row" style="margin-bottom:0">
+            <label></label>
+            <button id="h_btn" class="primary" onclick="hStart()">获取地址</button>
+            <button id="h_allbtn" class="ghost" onclick="hFetchAllRest()">全部获取</button>
+            <button id="h_cbtn" class="ghost" onclick="hCancel()" disabled>取消</button>
+            <button id="h_clrbtn" class="ghost" onclick="hClearLogin()">清除登录状态</button>
+            <span id="h_stat" class="stat">就绪</span>
+            <button class="mini" style="margin-left:auto" onclick="hCopyAll()">复制全部地址</button>
+          </div>
+          <div class="bar"><i id="h_pb"></i></div>
+          <div id="h_face">
+            <div class="tip"><span class="pill" id="h_qpill">二维码</span> <span id="h_qtip">请用手机扫码</span></div>
+            <img id="h_qri" src=""><div style="font-size:12px;color:#8b98a6;margin-top:6px">本页显示的即为登录/核验二维码，扫当前这张</div>
+          </div>
+        </div>
+
+        <div id="h_rescard" class="card" style="display:none">
+          <div class="reshead"><b>证照地址</b><span id="h_rcount" class="sub"></span></div>
+          <div class="tablewrap" style="max-height:calc(100vh - 520px)"><table class="data" id="h_table" style="min-width:900px">
+            <thead><tr><th>#</th><th>证照类型</th><th>证照编号</th><th>发证日期</th><th>地址</th></tr></thead>
+            <tbody id="h_rows"></tbody></table></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card logcard">
+      <div class="loghd"><span id="logTitle">运行日志 · 四库查询服务</span>
+        <span><button class="mini" onclick="copyLog(this)">复制日志</button><button class="mini" onclick="downloadLog()">下载日志</button></span>
+      </div>
+      <div id="log">等待开始…</div>
+    </div>
+  </div>
+</div>
+
+<!-- 取地址参数弹窗 -->
+<div id="h_cfgm" class="mask">
+  <div class="dlg">
+    <div class="dlghd">取地址参数</div>
+    <div class="dlgsub">改完点「保存为默认」，下次打开还是这套值</div>
+    <div class="dlgrow"><label>线程</label><input id="h_wkNum" type="number" value="0" min="0" max="32">
+      <span class="hint2">0 = 按条数自动（4~16），最多 32</span></div>
+    <div class="dlgrow"><label>超时</label><input id="h_toNum" type="number" value="18" min="5" max="120">
+      <span class="hint2">秒，单次请求读取上限（建议 15~25）</span></div>
+    <div class="dlgrow"><label>重试</label><input id="h_rtNum" type="number" value="3" min="1" max="6">
+      <span class="hint2">次，首次失败后最多再试几次</span></div>
+    <div class="dlgft">
+      <button class="ghost" onclick="hCloseCfg()">关闭</button>
+      <button class="primary" onclick="hSaveCfg()">保存为默认</button>
+    </div>
+  </div>
+</div>
+
+<!-- 字段设置弹窗 -->
+<div id="sl_fieldm" class="mask">
+  <div class="dlg wide">
+    <div class="dlghd">字段设置（自定义保留）</div>
+    <div class="dlgsub">勾选要保留的列：界面表格显示与导出 Excel 均只包含勾选的列，设置自动保存并长期生效。</div>
+    <div class="fieldlist" id="sl_fieldlist"></div>
+    <div style="margin-top:10px;font-size:13px;color:#3c4b5a;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <label class="inl"><input type="checkbox" id="sl_fd_inc"> 结果中保留“无有效证书 / 未查询到记录 / 查询失败”的人员行（取消勾选则只保留有有效证书的人员）</label>
+    </div>
+    <div style="margin-top:10px;font-size:13px;color:#3c4b5a;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      并发线程数：<input id="sl_fd_conc" type="number" min="1" max="5" value="3" class="num3">
+      每次请求最小间隔（秒）：<input id="sl_fd_int" type="number" min="0" max="5" step="0.1" value="0.5" class="num3">
+      <span class="hint2">（站点有频率限制：建议并发 1~3、间隔 0.5~1 秒，被限流时会自动退避重试）</span>
+    </div>
+    <div class="dlgft" style="justify-content:space-between">
+      <span>
+        <button class="ghost" onclick="slFieldsAll(true)">全选</button>
+        <button class="ghost" onclick="slFieldsAll(false)">全不选</button>
+        <button class="ghost" onclick="slFieldsDefault()">恢复默认</button>
+      </span>
+      <span>
+        <button class="ghost" onclick="closeSlFields()">取消</button>
+        <button class="primary" onclick="saveSlFields()">确定</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 通用 ================= */
+const TAB_TITLE={sikui:'四库查询服务',sanlei:'三类人员证书查询',hnzwfw:'个人全量获取'};
+const LOGS={sikui:[],sanlei:[],hnzwfw:[]};
+const LOG_SINCE={sikui:0,sanlei:0,hnzwfw:0};
+let activeTab='sikui';
+let pollBusy=false;
+const $=id=>document.getElementById(id);
+const val=id=>($(id)?$(id).value:'');
+
+function toast(msg){
+  const el=$('toast'); el.textContent=msg; el.classList.add('on');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),1500);
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea'); ta.value=text;
+  ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta);
+  ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove();
+}
+async function copyText(text,tip){
+  text=(text||'').trim();
+  if(!text){toast('该单元格为空');return;}
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}
+    else fallbackCopy(text);
+  }catch(e){fallbackCopy(text);}
+  if(tip)toast(tip);
+}
+function logClass(line){
+  let c='';
+  if(line.includes('通过')||line.includes('成功')||line.includes('已取')||line.includes('已写入')||line.includes('已导出')||line.includes('已加载')||line.includes('全部完成')||line.includes('已复制')||line.includes('已读取')) c='ok';
+  if(line.includes('失败')||line.includes('异常')||line.includes('未通过')||line.includes('拦截')||line.includes('错误')) c='err';
+  return c;
+}
+function renderLog(){
+  const box=$('log'); const lines=LOGS[activeTab];
+  $('logTitle').textContent='运行日志 · '+TAB_TITLE[activeTab];
+  box.innerHTML='';
+  if(!lines.length){box.textContent='等待开始…';return;}
+  const frag=document.createDocumentFragment();
+  for(const line of lines){
+    const d=document.createElement('div'); const c=logClass(line); if(c)d.className=c;
+    d.textContent=line; frag.appendChild(d);
+  }
+  box.appendChild(frag); box.scrollTop=box.scrollHeight;
+}
+function absorbLog(tab,j){
+  if(j.reset){LOGS[tab]=[];LOG_SINCE[tab]=0;}
+  if(Array.isArray(j.logs)&&j.logs.length){
+    for(const line of j.logs) LOGS[tab].push(line);
+    if(LOGS[tab].length>5000) LOGS[tab]=LOGS[tab].slice(-3000);
+  }
+  if(typeof j.since==='number') LOG_SINCE[tab]=j.since;
+  if(tab===activeTab) renderLog();
+}
+async function copyLog(btn){
+  const lines=LOGS[activeTab];
+  if(!lines.length){alert('暂无日志可复制');return;}
+  const txt=lines.join('\n');
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt);}
+    else fallbackCopy(txt);
+  }catch(e){fallbackCopy(txt);}
+  if(btn){const old=btn.textContent;btn.textContent='已复制 '+lines.length+' 行';setTimeout(()=>btn.textContent=old,1600);}
+}
+function downloadLog(){window.location='/api/logfile?tool='+activeTab;}
+
+function switchTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.style.display=(p.id==='panel-'+tab?'':'none'));
+  renderLog();
+  tick();
+}
+
+/* ================= 四库查询服务 ================= */
+const sk={version:-1,rows:[],selected:new Set(),loaded:false,sheetsKey:'',pollRows:null};
+function skMode(){const r=document.querySelector('input[name=sk_mode]:checked');return r?r.value:'missing';}
+function skSetControls(j){
+  if(!j||!j.loaded)return;
+  sk.loaded=true;
+  $('sk_fileinfo').textContent='当前文件：'+(j.filename||'')+(j.written?'（已写回，可下载）':'');
+  $('sk_dl').style.display='inline-block';
+  const names=j.sheets||[]; const key=names.join('\u0001');
+  if(sk.sheetsKey!==key){
+    sk.sheetsKey=key; const sel=$('sk_sheet'); sel.innerHTML='';
+    for(const s of names){const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o);}
+  }
+  const setIf=(id,v)=>{const el=$(id);if(document.activeElement!==el&&String(el.value)!==String(v))el.value=v;};
+  setIf('sk_sheet',j.sheet); setIf('sk_col',j.code_col); setIf('sk_start',j.start_row);
+  setIf('sk_speed',j.speed); setIf('sk_stale',j.stale_before||'');
+  for(const r of document.getElementsByName('sk_mode')) r.checked=(r.value===(j.mode||'missing'));
+  $('sk_fileinfo').textContent='当前文件：'+(j.filename||'')+(j.written?'（已写回，可下载）':'');
+}
+function skInitSelects(){
+  const sel=$('sk_col');
+  for(let i=0;i<26;i++){const c=String.fromCharCode(65+i);const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o);}
+}
+function applySikui(j){
+  if(!j)return;
+  if(j.version!==undefined) sk.version=j.version;
+  if(j.rows!==null&&j.rows!==undefined){sk.rows=j.rows; renderSikuiRows();}
+  if(j.loaded) skSetControls(j);
+  const prog=j.progress||{cur:0,total:0};
+  $('sk_status').textContent=(j.status||'就绪')+(prog.total?('  '+prog.cur+'/'+prog.total):'');
+  $('sk_pb').style.width=(prog.total?Math.round(prog.cur/prog.total*100):0)+'%';
+  $('sk_btn_start').disabled=!!j.running;
+  $('sk_btn_pause').disabled=!j.running;
+  $('sk_btn_pause').textContent=j.paused?'继续':'暂停';
+  $('sk_btn_stop').disabled=!j.running;
+}
+function renderSikuiRows(){
+  const tb=document.querySelector('#sk_table tbody'); tb.innerHTML='';
+  const frag=document.createDocumentFragment();
+  sk.rows.forEach(function(r){
+    const tr=document.createElement('tr'); tr.className='row-'+(r.tag||'ok');
+    const td0=document.createElement('td'); td0.className='ck';
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.style.width='15px'; cb.style.height='15px';
+    cb.checked=sk.selected.has(r.code);
+    cb.onchange=function(){if(cb.checked)sk.selected.add(r.code);else sk.selected.delete(r.code); skUpdateAllBox();};
+    td0.appendChild(cb); tr.appendChild(td0);
+    const vals=[r.row,r.code,r.name,r.cert,r.org,r.end,r.safe,r.valid,r.status,r.note,r.date];
+    vals.forEach(function(v,idx){
+      const td=document.createElement('td'); td.textContent=(v==null?'':v);
+      if(idx===1)td.className='mono';
+      td.title='点击复制';
+      td.onclick=function(){copyText(td.textContent,'已复制单元格');};
+      tr.appendChild(td);
+    });
+    frag.appendChild(tr);
+  });
+  tb.appendChild(frag);
+  $('sk_count').textContent='共 '+sk.rows.length+' 家';
+  skUpdateAllBox();
+}
+function skUpdateAllBox(){
+  const all=$('sk_all');
+  if(!sk.rows.length){all.checked=false;return;}
+  all.checked=sk.rows.every(r=>sk.selected.has(r.code));
+}
+function skSelectAll(on){
+  if(on) sk.rows.forEach(r=>sk.selected.add(r.code)); else sk.selected.clear();
+  renderSikuiRows();
+}
+function skApplySnapshot(j){
+  if(!j||!j.ok)return;
+  sk.version=j.version;
+  if(j.rows){sk.rows=j.rows;}
+  skSetControls(j);
+  renderSikuiRows();
+  applySikui(j);
+  tick();
+}
+async function skUpload(){
+  const f=$('sk_file').files[0];
+  if(!f){alert('请先选择 Excel 文件');return;}
+  const fd=new FormData(); fd.append('file',f);
+  const btn=$('sk_upbtn'); btn.disabled=true; btn.textContent='上传中…';
+  try{
+    const r=await fetch('/api/sikui/upload',{method:'POST',body:fd});
+    const j=await r.json();
+    if(!j.ok){alert(j.msg||'上传失败');return;}
+    sk.selected.clear(); sk.sheetsKey='';
+    sk.version=j.version; sk.rows=j.rows||[];
+    sk.loaded=true; skSetControls(j); renderSikuiRows();
+    $('sk_dl').style.display='inline-block';
+    tick();
+  }catch(e){alert('上传异常：'+e.message);}
+  finally{btn.disabled=false;btn.textContent='上传并加载';}
+}
+async function skReload(){
+  if(!sk.loaded)return;
+  const body={sheet:val('sk_sheet'),code_col:val('sk_col'),start_row:parseInt(val('sk_start'),10)||2,speed:parseInt(val('sk_speed'),10)||15,mode:skMode(),stale_before:val('sk_stale')};
+  try{
+    const r=await fetch('/api/sikui/load',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!j.ok){alert(j.msg||'加载失败');return;}
+    sk.selected.clear();
+    sk.version=j.version; sk.rows=j.rows||[];
+    sk.loaded=true; skSetControls(j); renderSikuiRows(); tick();
+  }catch(e){}
+}
+async function skCfgChange(){
+  if(!sk.loaded)return;
+  const body={speed:parseInt(val('sk_speed'),10)||15,mode:skMode(),stale_before:val('sk_stale')};
+  try{
+    const r=await fetch('/api/sikui/load',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json(); if(j&&j.ok)applySikui(j);
+  }catch(e){}
+}
+async function skStart(){
+  if(!sk.loaded){alert('请先上传并加载 Excel 文件');return;}
+  if(!confirm('确认按当前设置开始抓取？'))return;
+  const body={mode:skMode(),stale_before:val('sk_stale'),speed:parseInt(val('sk_speed'),10)||15};
+  try{
+    const r=await fetch('/api/sikui/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!j.ok){alert(j.msg||'无法开始');return;}
+    if(j.snapshot)applySikui(j.snapshot);
+    tick();
+  }catch(e){alert('启动异常：'+e.message);}
+}
+async function skPause(){
+  try{const r=await fetch('/api/sikui/pause',{method:'POST'});const j=await r.json();
+    if(j.ok){$('sk_btn_pause').textContent=j.paused?'继续':'暂停';}
+    tick();
+  }catch(e){}
+}
+async function skStop(){try{await fetch('/api/sikui/stop',{method:'POST'});tick();}catch(e){}}
+async function skCheckMissing(){
+  if(!sk.loaded){alert('请先加载 Excel 文件');return;}
+  try{
+    const r=await fetch('/api/sikui/check_missing',{method:'POST'});const j=await r.json();
+    if(!j.ok){alert(j.msg||'检查失败');return;}
+    alert('共 '+j.count+' 家存在空缺，已在高亮行（黄色）中标出。\n可勾选“只抓空缺”后点“开始抓取”补全。');
+    tick();
+  }catch(e){}
+}
+async function skRefetch(){
+  if(!sk.selected.size){alert('请先勾选要重抓的行');return;}
+  try{
+    const r=await fetch('/api/sikui/refetch',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({codes:Array.from(sk.selected),speed:parseInt(val('sk_speed'),10)||15})});
+    const j=await r.json();
+    if(!j.ok){alert(j.msg||'无法重抓');return;}
+    sk.selected.clear(); renderSikuiRows();
+    if(j.snapshot)applySikui(j.snapshot);
+    tick();
+  }catch(e){}
+}
+async function skWrite(){
+  try{
+    const r=await fetch('/api/sikui/write',{method:'POST'});const j=await r.json();
+    if(!j.ok){alert(j.msg||'写入失败');return;}
+    alert('已写入 '+j.written+' 行。\n原文件备份：'+(j.backup||'无')+'\n可点击“下载 Excel”取回写回后的文件。');
+    $('sk_dl').style.display='inline-block';
+    tick();
+  }catch(e){alert('写入异常：'+e.message);}
+}
+function skDownload(){if(!sk.loaded){alert('还没有可下载的文件');return;}window.location='/api/sikui/download?t='+Date.now();}
+
+/* ================= 三类人员证书查询 ================= */
+const sl={version:-1,rows:[],cols:[],fields:[],cfg:null,filename:'',exportName:null,ready:false};
+function slSetIf(id,v){const el=$(id);if(!el)return;if(document.activeElement!==el&&String(el.value)!==String(v))el.value=v;}
+function syncSanleiControls(j){
+  const cfg=j.cfg||j; if(!cfg||!cfg.fields)return;
+  sl.cfg=cfg; sl.fields=cfg.fields; sl.cols=j.cols||sl.cols||[];
+  sl.ready=true;
+  slSetIf('sl_conc',cfg.concurrency); slSetIf('sl_int',cfg.interval);
+  const inc=$('sl_inc'), auto=$('sl_auto');
+  if(document.activeElement!==inc) inc.checked=!!cfg.include_no_cert;
+  if(document.activeElement!==auto) auto.checked=!!cfg.auto_export;
+  $('sl_conc').disabled=!!j.running;
+  if(!document.getElementById('sl_fieldlist').children.length) buildSlFieldList();
+}
+function applySanlei(j){
+  if(!j)return;
+  if(j.version!==undefined) sl.version=j.version;
+  if(j.cfg) syncSanleiControls(j);
+  if(j.rows!==null&&j.rows!==undefined){sl.rows=j.rows; if(j.cols)sl.cols=j.cols; renderSanleiTable();}
+  const total=j.total||0,done=j.done||0;
+  $('sl_status').textContent=j.status||'就绪';
+  $('sl_pb').style.width=(total?Math.round(done/total*100):0)+'%';
+  $('sl_btn_start').disabled=!!j.running;
+  $('sl_btn_stop').disabled=!j.running;
+  $('sl_btn_export').disabled=!!j.running;
+  $('sl_btn_fields').disabled=!!j.running;
+  if(j.loaded) $('sl_fileinfo').textContent='当前名单：'+(j.filename||'')+'（'+(j.total||0)+' 人）';
+  if(j.export&&j.export.name){
+    sl.exportName=j.export.name;
+    const b=$('sl_dl'); b.style.display='inline-block';
+    b.textContent='下载导出结果（'+j.export.name+'）'; b.title=j.export.name;
+  }
+}
+function renderSanleiTable(){
+  const cols=sl.cols||[]; const label={},width={};
+  (sl.fields||[]).forEach(f=>{label[f.key]=f.label;width[f.key]=f.width;});
+  const thead=document.querySelector('#sl_table thead tr'); thead.innerHTML='';
+  cols.forEach(k=>{const th=document.createElement('th');th.textContent=label[k]||k;if(width[k])th.style.minWidth=width[k]+'px';thead.appendChild(th);});
+  const tb=document.querySelector('#sl_table tbody'); tb.innerHTML='';
+  const frag=document.createDocumentFragment();
+  (sl.rows||[]).forEach(function(r){
+    const tr=document.createElement('tr'); tr.className='row-'+(r._tag||'ok');
+    cols.forEach(function(k){
+      const td=document.createElement('td'); td.textContent=(r[k]==null?'':r[k]);
+      td.title='点击复制';
+      td.onclick=function(){copyText(td.textContent,'已复制单元格');};
+      tr.appendChild(td);
+    });
+    frag.appendChild(tr);
+  });
+  tb.appendChild(frag);
+  $('sl_count').textContent='共 '+(sl.rows||[]).length+' 行';
+}
+function buildSlFieldList(){
+  const box=$('sl_fieldlist'); box.innerHTML='';
+  (sl.fields||[]).forEach(function(f){
+    const lab=document.createElement('label');
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.dataset.key=f.key; cb.checked=(sl.cfg.selected_fields||[]).includes(f.key);
+    const sp=document.createElement('span'); sp.textContent=f.label+(f.default?'':'（默认不保留）');
+    lab.appendChild(cb); lab.appendChild(sp); box.appendChild(lab);
+  });
+}
+async function slUpload(){
+  const f=$('sl_file').files[0];
+  if(!f){alert('请先选择名单文件');return;}
+  const fd=new FormData(); fd.append('file',f);
+  const btn=$('sl_upbtn'); btn.disabled=true; btn.textContent='读取中…';
+  try{
+    const r=await fetch('/api/sanlei/upload',{method:'POST',body:fd});
+    const j=await r.json();
+    if(!j.ok){alert(j.msg||'读取失败');return;}
+    sl.version=j.version; sl.rows=j.rows||[]; sl.cols=j.cols||[]; sl.filename=j.filename||f.name; sl.exportName=null;
+    $('sl_dl').style.display='none';
+    if(j.cfg)syncSanleiControls(j);
+    renderSanleiTable(); applySanlei(j); tick();
+  }catch(e){alert('上传异常：'+e.message);}
+  finally{btn.disabled=false;btn.textContent='上传并读取';}
+}
+async function slSaveCfg(){
+  if(!sl.ready)return;
+  const body={concurrency:parseInt(val('sl_conc'),10)||3,interval:parseFloat(val('sl_int'))||0,
+              include_no_cert:$('sl_inc').checked,auto_export:$('sl_auto').checked};
+  try{
+    const r=await fetch('/api/sanlei/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!j.ok){alert(j.msg||'保存失败');return;}
+    if(j.cfg)syncSanleiControls({cfg:j.cfg}); tick();
+  }catch(e){}
+}
+async function slStart(){
+  if(!sl.ready){alert('请先上传并读取名单');return;}
+  try{
+    const r=await fetch('/api/sanlei/start',{method:'POST'});
+    const j=await r.json();
+    if(!j.ok){alert(j.msg||'无法开始');return;}
+    $('sl_btn_start').disabled=true; $('sl_btn_stop').disabled=false;
+    tick();
+  }catch(e){alert('启动异常：'+e.message);}
+}
+async function slStop(){try{await fetch('/api/sanlei/stop',{method:'POST'});tick();}catch(e){}}
+async function slExport(){
+  try{
+    const r=await fetch('/api/sanlei/export',{method:'POST'});const j=await r.json();
+    if(!j.ok){alert(j.msg||'导出失败');return;}
+    sl.exportName=j.name;
+    const b=$('sl_dl'); b.style.display='inline-block'; b.textContent='下载导出结果（'+j.name+'）'; b.title=j.name;
+    alert('已导出 '+j.rows+' 行、'+j.cols+' 列：'+j.name);
+    tick();
+  }catch(e){alert('导出异常：'+e.message);}
+}
+function slDownload(){if(!sl.exportName){alert('还没有导出文件');return;}window.location='/api/sanlei/download?name='+encodeURIComponent(sl.exportName);}
+function openSlFields(){
+  if(!sl.ready){alert('请先上传并读取名单');return;}
+  if(sl.cfg.running){alert('查询进行中，请停止或等待完成后再修改字段设置');return;}
+  buildSlFieldList();
+  $('sl_fd_inc').checked=!!sl.cfg.include_no_cert;
+  $('sl_fd_conc').value=sl.cfg.concurrency;
+  $('sl_fd_int').value=sl.cfg.interval;
+  $('sl_fieldm').classList.add('on');
+}
+function closeSlFields(){$('sl_fieldm').classList.remove('on');}
+function slFieldsAll(on){document.querySelectorAll('#sl_fieldlist input[type=checkbox]').forEach(cb=>cb.checked=on);}
+function slFieldsDefault(){
+  const def={};(sl.fields||[]).forEach(f=>def[f.key]=!!f.default);
+  document.querySelectorAll('#sl_fieldlist input[type=checkbox]').forEach(cb=>cb.checked=!!def[cb.dataset.key]);
+}
+async function saveSlFields(){
+  const sel=[];
+  document.querySelectorAll('#sl_fieldlist input[type=checkbox]').forEach(cb=>{if(cb.checked)sel.push(cb.dataset.key);});
+  if(!sel.length){alert('至少保留一列');return;}
+  const body={selected_fields:sel,include_no_cert:$('sl_fd_inc').checked,
+              concurrency:parseInt($('sl_fd_conc').value,10)||3,interval:parseFloat($('sl_fd_int').value)||0};
+  try{
+    const r=await fetch('/api/sanlei/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!j.ok){alert(j.msg||'保存失败');return;}
+    if(j.cfg){sl.cfg=j.cfg;sl.fields=j.cfg.fields;}
+    sl.version=-1; closeSlFields(); tick();
+  }catch(e){alert('保存异常：'+e.message);}
+}
+
+/* ================= 个人全量获取 ================= */
+const hz={qv:-1,all:[],lastKey:'',lastMsg:'',params:{workers:0,timeout:18,retries:3}};
+function hCfgSum(){
+  $('h_cfgsum').textContent='线程 '+(hz.params.workers>0?hz.params.workers:'自动')
+    +' · 超时 '+hz.params.timeout+' 秒 · 重试 '+hz.params.retries+' 次';
+}
+function hFillCfg(){
+  $('h_wkNum').value=hz.params.workers; $('h_toNum').value=hz.params.timeout; $('h_rtNum').value=hz.params.retries;
+  hCfgSum();
+}
+async function hLoadCfg(){
+  try{
+    const r=await fetch('/api/hnzwfw/params');const j=await r.json();
+    if(j&&j.ok&&j.params){hz.params=j.params;}
+  }catch(e){}
+  hFillCfg();
+}
+function hOpenCfg(){hFillCfg();$('h_cfgm').classList.add('on');}
+function hCloseCfg(){$('h_cfgm').classList.remove('on');}
+async function hSaveCfg(){
+  const w=parseInt($('h_wkNum').value,10), t=parseInt($('h_toNum').value,10), r=parseInt($('h_rtNum').value,10);
+  if(isNaN(w)||w<0||w>32){alert('线程请填 0~32（0 = 自动）');return;}
+  if(isNaN(t)||t<5||t>120){alert('超时请填 5~120 秒');return;}
+  if(isNaN(r)||r<1||r>6){alert('重试请填 1~6 次');return;}
+  try{
+    const resp=await fetch('/api/hnzwfw/params',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({workers:w,timeout:t,retries:r})});
+    const j=await resp.json();
+    if(!j.ok){alert(j.msg||'保存失败');return;}
+    hz.params={workers:w,timeout:t,retries:r}; hCfgSum(); hCloseCfg();
+  }catch(e){alert('保存异常：'+e.message);}
+}
+function hTp(){const p=$('h_pwd');p.type=p.type==='password'?'text':'password';}
+function hModechg(){
+  const m=document.querySelector('input[name=h_kind]:checked').value;
+  const corp=(m==='corp'), scan=(m==='wx'||m==='license');
+  $('h_rowacc').style.display=scan?'none':'';
+  $('h_rowpwd').style.display=scan?'none':'';
+  $('h_acc').placeholder=corp?'企业账号（登录名）':'18 位身份证号';
+}
+function applyHnzwfw(j){
+  if(!j)return;
+  $('h_stat').textContent=j.status+(j.total?('  '+j.prog+'/'+j.total):'');
+  $('h_pb').style.width=(j.total?Math.round(j.prog/j.total*100):0)+'%';
+  $('h_face').style.display=j.need_face?'block':'none';
+  if(j.need_face&&j.qr_tip)$('h_qtip').textContent=j.qr_tip;
+  if(j.need_face&&j.qr_ver!==hz.qv){hz.qv=j.qr_ver;$('h_qri').src='/api/hnzwfw/qr?v='+hz.qv;}
+  if(j.links){
+    const key=j.links.map(x=>(x.地址||'')+'#'+x.序号).join('|');
+    if(key!==hz.lastKey){hz.lastKey=key;renderHzTable(j.links);}
+  }
+  $('h_btn').disabled=!!j.running;
+  $('h_cbtn').disabled=!j.running;
+  $('h_allbtn').disabled=!!j.running;
+  if(j.done&&j.msg&&j.msg!==hz.lastMsg){
+    hz.lastMsg=j.msg;
+    const line='['+new Date().toTimeString().slice(0,8)+'] '+j.msg;
+    LOGS.hnzwfw.push(line);
+    if(activeTab==='hnzwfw')renderLog();
+  }
+}
+function renderHzTable(links){
+  const tb=$('h_rows'); hz.all=[]; tb.innerHTML='';
+  $('h_rcount').textContent='共 '+links.length+' 条';
+  $('h_rescard').style.display='block';
+  links.forEach(function(r){
+    const tr=document.createElement('tr');
+    [r.序号,r.证照类型,r.证照编号,r.发证日期].forEach(function(c,i){
+      const td=document.createElement('td'); if(i===2)td.className='mono'; td.textContent=c; tr.appendChild(td);
+    });
+    const td=document.createElement('td');
+    if(r.地址){
+      const a=document.createElement('a'); a.href=r.地址; a.target='_blank'; a.rel='noreferrer'; a.textContent='打开查看';
+      const b=document.createElement('button'); b.className='mini'; b.textContent='下载';
+      b.onclick=function(){hDl(r.序号,b);};
+      const c=document.createElement('button'); c.className='mini'; c.textContent='复制';
+      c.onclick=function(){copyText(r.地址,'已复制地址');};
+      td.appendChild(a); td.appendChild(b); td.appendChild(c);
+      hz.all.push({num:r.证照编号,u:r.地址});
+    }else{td.textContent='未取到';}
+    tr.appendChild(td); tb.appendChild(tr);
+  });
+}
+async function hDl(n,btn){
+  const old=btn?btn.textContent:'下载';
+  if(btn){btn.disabled=true;btn.textContent='下载中…';}
+  try{
+    const r=await fetch('/api/hnzwfw/dl?i='+n);
+    if(!r.ok){let m='下载失败';try{const j=await r.json();m=j.msg||m;}catch(e){} alert(m);return;}
+    const blob=await r.blob();
+    let fn='cert_'+n;
+    try{fn=decodeURIComponent(r.headers.get('X-Filename')||fn);}catch(e){}
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fn;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  }catch(e){alert('下载异常：'+e.message);}
+  finally{if(btn){btn.disabled=false;btn.textContent=old;}}
+}
+async function hStart(){
+  const acc=$('h_acc').value.trim(), pwd=$('h_pwd').value;
+  const mode=document.querySelector('input[name=h_kind]:checked').value;
+  const limOn=$('h_limOn').checked, limNum=parseInt($('h_limNum').value,10);
+  if((mode==='personal'||mode==='corp')&&(!acc||!pwd)){alert('请填写账号和密码');return;}
+  if(limOn&&(!limNum||limNum<1)){alert('请填写要获取的条数（正整数）');return;}
+  $('h_btn').disabled=true; $('h_cbtn').disabled=false;
+  LOGS.hnzwfw=[]; LOG_SINCE.hnzwfw=0; hz.qv=-1; hz.all=[]; hz.lastKey=''; hz.lastMsg='';
+  $('h_rescard').style.display='none'; $('h_rows').innerHTML=''; renderLog();
+  try{
+    const r=await fetch('/api/hnzwfw/start',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({account:acc,password:pwd,mode:mode,limit:(limOn?limNum:0),
+        workers:hz.params.workers,timeout:hz.params.timeout,retries:hz.params.retries})});
+    const j=await r.json();
+    if(!j.ok){alert(j.msg||'启动失败');$('h_btn').disabled=false;return;}
+    tick();
+  }catch(e){alert('启动异常：'+e.message);$('h_btn').disabled=false;}
+}
+async function hCancel(){try{await fetch('/api/hnzwfw/cancel',{method:'POST'});}catch(e){}}
+async function hFetchAllRest(){
+  try{
+    const r=await fetch('/api/hnzwfw/all',{method:'POST'});const j=await r.json();
+    if(!j.ok){alert(j.msg||'无法补取');return;}
+    $('h_allbtn').disabled=true; tick();
+  }catch(e){}
+}
+async function hClearLogin(){
+  if(!confirm('清除本地登录状态？缓存和浏览器会话都会清掉，下次需要重新登录/扫码。'))return;
+  const b=$('h_clrbtn'); b.disabled=true; b.textContent='清除中…';
+  try{
+    await fetch('/api/hnzwfw/logout',{method:'POST'});
+    LOGS.hnzwfw=[]; LOG_SINCE.hnzwfw=0; hz.qv=-1; hz.all=[]; hz.lastKey=''; hz.lastMsg='';
+    $('h_rows').innerHTML=''; $('h_rescard').style.display='none';
+    $('h_pb').style.width='0%'; $('h_face').style.display='none';
+    $('h_btn').disabled=false; $('h_cbtn').disabled=true; $('h_stat').textContent='已清除登录状态';
+    renderLog();
+  }catch(e){alert('清除失败：'+e.message);}
+  finally{b.disabled=false;b.textContent='清除登录状态';}
+}
+async function hCopyAll(){
+  const u=hz.all.filter(x=>x.u).map(x=>x.num+'  '+x.u).join('\n');
+  if(!u){alert('还没有地址');return;}
+  await copyText(u,'已复制 '+hz.all.filter(x=>x.u).length+' 条地址');
+  alert('已复制 '+hz.all.filter(x=>x.u).length+' 条地址');
+}
+
+/* ================= 轮询 ================= */
+async function tick(){
+  if(pollBusy)return; pollBusy=true;
+  const tab=activeTab;
+  try{
+    let url='/api/'+tab+'/state?since='+(LOG_SINCE[tab]||0)+'&t='+Date.now();
+    if(tab==='sikui') url+='&v='+encodeURIComponent(sk.version);
+    else if(tab==='sanlei') url+='&v='+encodeURIComponent(sl.version);
+    const r=await fetch(url); const j=await r.json();
+    absorbLog(tab,j);
+    if(tab==='sikui') applySikui(j);
+    else if(tab==='sanlei') applySanlei(j);
+    else applyHnzwfw(j);
+  }catch(e){}
+  pollBusy=false;
+}
+/* ================= 启动 ================= */
+window.addEventListener('DOMContentLoaded',function(){
+  skInitSelects();
+  // 默认值：30 天前
+  const d=new Date(); d.setDate(d.getDate()-30);
+  const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  $('sk_stale').value=iso;
+  hModechg(); hLoadCfg();
+  renderLog();
+  tick();
+  setInterval(tick,900);
+});
+</script></body></html>
