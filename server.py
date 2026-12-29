@@ -380,9 +380,8 @@ class Handler(BaseHTTPRequestHandler):
     def _api_sikui_state(self, qs):
         since = int((qs.get("since") or ["0"])[0] or 0)
         v = (qs.get("v") or [""])[0]
-        data = SIKUI.snapshot()
-        if v and str(data["version"]) == v:
-            data["rows"] = None
+        # 版本一致时 snapshot 内部不再复制/返回 rows，避免 800+ 行每次轮询都全量序列化
+        data = SIKUI.snapshot(known_version=v or None)
         self._json(self._with_log("sikui", since, data))
 
     def _api_sanlei_state(self, qs):

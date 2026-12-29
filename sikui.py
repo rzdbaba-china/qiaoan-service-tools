@@ -479,8 +479,9 @@ class SikuiService:
         self.written = False
 
     # ---------- 快照
-    def snapshot(self):
+    def snapshot(self, known_version=None):
         with self.lock:
+            same = known_version is not None and str(known_version) == str(self.version)
             return {
                 "ok": True,
                 "version": self.version,
@@ -493,7 +494,7 @@ class SikuiService:
                 "speed": self.speed,
                 "mode": self.mode,
                 "stale_before": self.stale_before,
-                "rows": [dict(r) for r in self.view_rows],
+                "rows": None if same else [dict(r) for r in self.view_rows],
                 "running": self.running,
                 "paused": self.paused,
                 "progress": {"cur": self.progress[0], "total": self.progress[1]},

@@ -339,26 +339,45 @@ function logClass(line){
   if(line.includes('失败')||line.includes('异常')||line.includes('未通过')||line.includes('拦截')||line.includes('错误')) c='err';
   return c;
 }
+const LOG_VIEW_MAX=1200;
+let logViewTab='';
+function logLineEl(line){
+  const d=document.createElement('div'); const c=logClass(line); if(c)d.className=c;
+  d.textContent=line; return d;
+}
 function renderLog(){
   const box=$('log'); const lines=LOGS[activeTab];
   $('logTitle').textContent='运行日志 · '+TAB_TITLE[activeTab];
+  logViewTab=activeTab;
   box.innerHTML='';
   if(!lines.length){box.textContent='等待开始…';return;}
+  const start=Math.max(0,lines.length-LOG_VIEW_MAX);
   const frag=document.createDocumentFragment();
-  for(const line of lines){
-    const d=document.createElement('div'); const c=logClass(line); if(c)d.className=c;
-    d.textContent=line; frag.appendChild(d);
-  }
+  for(let i=start;i<lines.length;i++) frag.appendChild(logLineEl(lines[i]));
   box.appendChild(frag); box.scrollTop=box.scrollHeight;
 }
+function appendLogLines(lines){
+  const box=$('log');
+  if(logViewTab!==activeTab || !box.children.length){renderLog();return;}
+  const frag=document.createDocumentFragment();
+  for(const line of lines) frag.appendChild(logLineEl(line));
+  box.appendChild(frag);
+  while(box.children.length>LOG_VIEW_MAX) box.removeChild(box.firstChild);
+  box.scrollTop=box.scrollHeight;
+}
 function absorbLog(tab,j){
-  if(j.reset){LOGS[tab]=[];LOG_SINCE[tab]=0;}
-  if(Array.isArray(j.logs)&&j.logs.length){
-    for(const line of j.logs) LOGS[tab].push(line);
-    if(LOGS[tab].length>5000) LOGS[tab]=LOGS[tab].slice(-3000);
+  let changed=false, full=false;
+  if(j.reset){LOGS[tab]=[];LOG_SINCE[tab]=0;changed=true;full=true;}
+  const added=Array.isArray(j.logs)?j.logs:[];
+  if(added.length){
+    for(const line of added) LOGS[tab].push(line);
+    changed=true;
+    if(LOGS[tab].length>5000){LOGS[tab]=LOGS[tab].slice(-3000);full=true;}
   }
   if(typeof j.since==='number') LOG_SINCE[tab]=j.since;
-  if(tab===activeTab) renderLog();
+  if(tab===activeTab && changed){
+    if(full) renderLog(); else appendLogLines(added);
+  }
 }
 async function copyLog(btn){
   const lines=LOGS[activeTab];
@@ -416,38 +435,34 @@ function applySikui(j){
   $('sk_btn_pause').textContent=j.paused?'继续':'暂停';
   $('sk_btn_stop').disabled=!j.running;
 }
+function skEsc(v){
+  return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+}
 function renderSikuiRows(){
-  const tb=document.querySelector('#sk_table tbody'); tb.innerHTML='';
-  const frag=document.createDocumentFragment();
-  sk.rows.forEach(function(r){
-    const tr=document.createElement('tr'); tr.className='row-'+(r.tag||'ok');
-    const td0=document.createElement('td'); td0.className='ck';
-    const cb=document.createElement('input'); cb.type='checkbox'; cb.style.width='15px'; cb.style.height='15px';
-    cb.checked=sk.selected.has(r.code);
-    cb.onchange=function(){if(cb.checked)sk.selected.add(r.code);else sk.selected.delete(r.code); skUpdateAllBox();};
-    td0.appendChild(cb); tr.appendChild(td0);
+  const tb=document.querySelector('#sk_table tbody');
+  let html='';
+  for(const r of sk.rows){
+    const code=(r.code==null?'':String(r.code));
+    html+='<tr class="row-'+skEsc(r.tag||'ok')+'"><td class="ck"><input type="checkbox" data-code="'+skEsc(code)+'"'+(sk.selected.has(code)?' checked':'')+' style="width:15px;height:15px"></td>';
     const vals=[r.row,r.code,r.name,r.cert,r.org,r.end,r.safe,r.valid,r.status,r.note,r.date];
-    vals.forEach(function(v,idx){
-      const td=document.createElement('td'); td.textContent=(v==null?'':v);
-      if(idx===1)td.className='mono';
-      td.title='点击复制';
-      td.onclick=function(){copyText(td.textContent,'已复制单元格');};
-      tr.appendChild(td);
-    });
-    frag.appendChild(tr);
-  });
-  tb.appendChild(frag);
+    for(let i=0;i<vals.length;i++){
+      html+='<td'+(i===1?' class="mono"':'')+' title="点击复制">'+skEsc(vals[i])+'</td>';
+    }
+    html+='</tr>';
+  }
+  tb.innerHTML=html;
   $('sk_count').textContent='共 '+sk.rows.length+' 家';
   skUpdateAllBox();
 }
 function skUpdateAllBox(){
   const all=$('sk_all');
   if(!sk.rows.length){all.checked=false;return;}
-  all.checked=sk.rows.every(r=>sk.selected.has(r.code));
+  all.checked=sk.rows.every(r=>sk.selected.has(String(r.code==null?'':r.code)));
 }
 function skSelectAll(on){
-  if(on) sk.rows.forEach(r=>sk.selected.add(r.code)); else sk.selected.clear();
-  renderSikuiRows();
+  if(on) sk.rows.forEach(r=>sk.selected.add(String(r.code==null?'':r.code))); else sk.selected.clear();
+  document.querySelectorAll('#sk_table tbody input[type=checkbox]').forEach(cb=>{cb.checked=on;});
+  skUpdateAllBox();
 }
 function skApplySnapshot(j){
   if(!j||!j.ok)return;
@@ -850,6 +865,18 @@ async function tick(){
 /* ================= 启动 ================= */
 window.addEventListener('DOMContentLoaded',function(){
   skInitSelects();
+  // 四库结果表事件委托：避免 800+ 行逐格绑定 onclick 造成卡顿
+  const skTbody=document.querySelector('#sk_table tbody');
+  skTbody.addEventListener('click',function(e){
+    const td=e.target.closest('td'); if(!td||td.classList.contains('ck'))return;
+    copyText(td.textContent,'已复制单元格');
+  });
+  skTbody.addEventListener('change',function(e){
+    const cb=e.target; if(!cb||cb.type!=='checkbox')return;
+    const code=cb.dataset.code||'';
+    if(cb.checked) sk.selected.add(code); else sk.selected.delete(code);
+    skUpdateAllBox();
+  });
   // 默认值：30 天前
   const d=new Date(); d.setDate(d.getDate()-30);
   const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
